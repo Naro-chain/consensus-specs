@@ -1,4 +1,4 @@
-import build.phase0.spec as spec
+from . import spec
 
 
 from typing import (
@@ -9,7 +9,7 @@ from typing import (
     Tuple,
 )
 
-from build.phase0.spec import (
+from .spec import (
     BeaconState,
     BeaconBlock,
 )
