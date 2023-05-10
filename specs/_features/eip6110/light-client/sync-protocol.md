@@ -32,6 +32,27 @@ Additional documents describes the impact of the upgrade on certain roles:
 def get_lc_execution_root(header: LightClientHeader) -> Root:
     epoch = compute_epoch_at_slot(header.beacon.slot)
 
+    if epoch >= EIP6110_FORK_EPOCH:
+        execution_header = ExecutionPayloadHeader(
+            parent_hash=header.execution.parent_hash,
+            fee_recipient=header.execution.fee_recipient,
+            state_root=header.execution.state_root,
+            receipts_root=header.execution.receipts_root,
+            logs_bloom=header.execution.logs_bloom,
+            prev_randao=header.execution.prev_randao,
+            block_number=header.execution.block_number,
+            gas_limit=header.execution.gas_limit,
+            gas_used=header.execution.gas_used,
+            timestamp=header.execution.timestamp,
+            extra_data=header.execution.extra_data,
+            base_fee_per_gas=header.execution.base_fee_per_gas,
+            block_hash=header.execution.block_hash,
+            transactions_root=header.execution.transactions_root,
+            withdrawals_root=header.execution.withdrawals_root,
+            deposit_receipts_root=header.execution.deposit_receipts_root,
+        )
+        return hash_tree_root(execution_header)
+
     if epoch >= DENEB_FORK_EPOCH:
         return hash_tree_root(header.execution)
 
@@ -72,12 +93,6 @@ def is_valid_light_client_header(header: LightClientHeader) -> bool:
     if epoch < DENEB_FORK_EPOCH:
         if header.execution.excess_data_gas != uint256(0):
             return False
-
-    if epoch < CAPELLA_FORK_EPOCH:
-        return (
-            header.execution == ExecutionPayloadHeader()
-            and header.execution_branch == [Bytes32() for _ in range(floorlog2(EXECUTION_PAYLOAD_INDEX))]
-        )
 
     return is_valid_merkle_branch(
         leaf=get_lc_execution_root(header),
